@@ -1,0 +1,292 @@
+
+{% extends 'students/base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between mb-3">
+    <h3>Student List</h3>
+
+    <a href="{% url 'student_create' %}"
+       class="btn btn-success">
+        + Add Student
+    </a>
+</div>
+
+<!-- SEARCH AND FILTER FORM -->
+
+<form method="GET" class="card card-body mb-4">
+
+    <div class="row g-2">
+
+        <div class="col-md-4">
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                class="form-control"
+                placeholder="Search name, enrollment, email, mobile"
+            >
+        </div>
+
+        <div class="col-md-2">
+            <select name="city" class="form-select">
+                <option value="">All Cities</option>
+
+                {% for c in cities %}
+                    <option value="{{ c }}"
+                        {% if selected_city == c %}selected{% endif %}>
+                        {{ c }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="department" class="form-select">
+                <option value="">All Departments</option>
+
+                {% for d in departments %}
+                    <option value="{{ d.id }}"
+                        {% if selected_department == d.id|stringformat:"s" %}selected{% endif %}>
+                        {{ d.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="course" class="form-select">
+                <option value="">All Courses</option>
+
+                {% for c in courses %}
+                    <option value="{{ c.id }}"
+                        {% if selected_course == c.id|stringformat:"s" %}selected{% endif %}>
+                        {{ c.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="language" class="form-select">
+                <option value="">All Languages</option>
+
+                <option value="Python"
+                    {% if selected_language == 'Python' %}selected{% endif %}>
+                    Python
+                </option>
+
+                <option value="Java"
+                    {% if selected_language == 'Java' %}selected{% endif %}>
+                    Java
+                </option>
+
+                <option value="PHP"
+                    {% if selected_language == 'PHP' %}selected{% endif %}>
+                    PHP
+                </option>
+
+                <option value="JavaScript"
+                    {% if selected_language == 'JavaScript' %}selected{% endif %}>
+                    JavaScript
+                </option>
+
+                <option value="C++"
+                    {% if selected_language == 'C++' %}selected{% endif %}>
+                    C++
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <select name="standard" class="form-select">
+                <option value="">All Classes</option>
+
+                {% for i in "123456789012" %}
+                    <option value="{{ forloop.counter }}"
+                        {% if selected_standard == forloop.counter|stringformat:"s" %}selected{% endif %}>
+                        Class {{ forloop.counter }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <select name="sort" class="form-select">
+                <option value="-created_at"
+                    {% if selected_sort == '-created_at' %}selected{% endif %}>
+                    Newest First
+                </option>
+
+                <option value="name"
+                    {% if selected_sort == 'name' %}selected{% endif %}>
+                    Name A-Z
+                </option>
+
+                <option value="-name"
+                    {% if selected_sort == '-name' %}selected{% endif %}>
+                    Name Z-A
+                </option>
+
+                <option value="enrollment_no"
+                    {% if selected_sort == 'enrollment_no' %}selected{% endif %}>
+                    Enrollment Ascending
+                </option>
+
+                <option value="-enrollment_no"
+                    {% if selected_sort == '-enrollment_no' %}selected{% endif %}>
+                    Enrollment Descending
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">
+                Search / Filter
+            </button>
+        </div>
+
+        <div class="col-md-3">
+            <a href="{% url 'student_list' %}"
+               class="btn btn-secondary w-100">
+                Reset
+            </a>
+        </div>
+
+    </div>
+
+</form>
+
+<!-- STUDENT TABLE -->
+
+<div class="card card-body">
+
+    <div class="mb-3">
+        <strong>Total Records: {{ page_obj.paginator.count }}</strong>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Enrollment</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>City</th>
+                    <th>Class</th>
+                    <th>Language</th>
+                    <th>Department</th>
+                    <th>Courses</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in page_obj %}
+
+                <tr>
+                    <td>{{ student.enrollment_no }}</td>
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.mobile }}</td>
+                    <td>{{ student.city }}</td>
+                    <td>{{ student.standard }}</td>
+                    <td>{{ student.language }}</td>
+                    <td>{{ student.department.name }}</td>
+
+                    <td>
+                        {% for course in student.courses.all %}
+                            <span class="badge bg-info text-dark">
+                                {{ course.name }}
+                            </span>
+                        {% empty %}
+                            No courses
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'student_update' student.id %}"
+                           class="btn btn-sm btn-warning">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'student_delete' student.id %}"
+                           class="btn btn-sm btn-danger">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="10" class="text-center">
+                        No students found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- PAGINATION -->
+
+    <nav>
+        <ul class="pagination justify-content-center">
+
+            {% if page_obj.has_previous %}
+
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page=1">
+                        First
+                    </a>
+                </li>
+
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                        Previous
+                    </a>
+                </li>
+
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">
+                    {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if page_obj.has_next %}
+
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">
+                        Next
+                    </a>
+                </li>
+
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.paginator.num_pages }}">
+                        Last
+                    </a>
+                </li>
+
+            {% endif %}
+
+        </ul>
+    </nav>
+
+</div>
+
+{% endblock %}

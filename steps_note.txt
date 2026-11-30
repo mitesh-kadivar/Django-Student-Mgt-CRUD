@@ -1,0 +1,45 @@
+https://chatgpt.com/c/6b0d0a50-f218-83ec-84b3-1aaee2f5a7fd  - [Django Student CRUD Guide]
+
+mkdir django_student_management
+
+cd django_student_management
+
+py -m venv venv
+
+venv\Scripts\activate
+
+python -m pip install django
+
+python -m django --version   - check django version
+
+django-admin startproject config .
+
+python manage.py startapp students
+
+python manage.py makemigrations
+
+python manage.py migrate
+
+python manage.py createsuperuser  [add username, email, password]
+
+python manage.py runserver
+
+
+Open:
+Django Admin - http://127.0.0.1:8000/admin/?utm_source=chatgpt.com
+
+Create these sample departments:
+Department
+Computer Science
+Information Technology
+Mechanical
+Civil
+
+Create courses:
+Course
+Python
+Django
+Java
+PHP
+React
+Machine Learning
